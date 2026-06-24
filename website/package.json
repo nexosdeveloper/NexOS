@@ -1,0 +1,9 @@
+{
+  "name": "nexos-website",
+  "version": "1.0.0",
+  "description": "Website to host NexOS ISO download",
+  "main": "server.js",
+  "scripts": {
+    "start": "node server.js"
+  }
+}

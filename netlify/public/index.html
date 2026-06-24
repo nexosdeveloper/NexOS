@@ -1,0 +1,333 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>NexOS — Minimal x86 Kernel</title>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500&display=swap');
+
+  :root {
+    --bg: #0b0d11;
+    --surface: #12151c;
+    --border: #1e2330;
+    --accent: #00e676;
+    --accent-dim: rgba(0,230,118,0.12);
+    --text: #e8eaed;
+    --text-dim: #7a7f8a;
+    --text-muted: #4a4f5a;
+  }
+
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  body {
+    font-family: 'Inter', -apple-system, sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    line-height: 1.6;
+    min-height: 100vh;
+  }
+
+  nav {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 1rem 2rem;
+    max-width: 1100px;
+    margin: 0 auto;
+    border-bottom: 1px solid var(--border);
+  }
+  nav .logo {
+    font-weight: 800;
+    font-size: 1.2rem;
+    letter-spacing: 3px;
+    color: var(--accent);
+    text-transform: uppercase;
+  }
+  nav .logo span { color: var(--text); }
+  nav .links a {
+    color: var(--text-dim);
+    text-decoration: none;
+    font-size: 0.85rem;
+    margin-left: 1.5rem;
+    transition: color .2s;
+  }
+  nav .links a:hover { color: var(--accent); }
+
+  .hero {
+    text-align: center;
+    padding: 5rem 2rem 3rem;
+    max-width: 800px;
+    margin: 0 auto;
+    position: relative;
+  }
+  .hero::before {
+    content: '';
+    position: absolute;
+    top: 3rem;
+    left: 50%;
+    transform: translateX(-50%);
+    width: 300px;
+    height: 300px;
+    background: radial-gradient(circle, rgba(0,230,118,0.06) 0%, transparent 70%);
+    pointer-events: none;
+  }
+  .hero .badge {
+    display: inline-block;
+    padding: 0.3rem 0.8rem;
+    border: 1px solid var(--accent);
+    color: var(--accent);
+    font-size: 0.7rem;
+    font-weight: 600;
+    letter-spacing: 2px;
+    text-transform: uppercase;
+    margin-bottom: 1.5rem;
+  }
+  .hero h1 {
+    font-size: 3.5rem;
+    font-weight: 800;
+    letter-spacing: 4px;
+    text-transform: uppercase;
+    color: var(--text);
+  }
+  .hero h1 em {
+    font-style: normal;
+    color: var(--accent);
+  }
+  .hero .sub {
+    font-size: 1rem;
+    color: var(--text-dim);
+    margin-top: 0.8rem;
+    font-weight: 400;
+  }
+  .hero .version {
+    font-family: 'JetBrains Mono', monospace;
+    color: var(--text-muted);
+    font-size: 0.8rem;
+    margin-top: 0.3rem;
+  }
+
+  .specs {
+    display: flex;
+    justify-content: center;
+    gap: 2.5rem;
+    flex-wrap: wrap;
+    max-width: 800px;
+    margin: 2rem auto 0;
+    padding: 1.5rem 2rem;
+    border-top: 1px solid var(--border);
+    border-bottom: 1px solid var(--border);
+  }
+  .specs .spec { text-align: center; }
+  .specs .spec .label {
+    font-size: 0.65rem;
+    text-transform: uppercase;
+    letter-spacing: 1.5px;
+    color: var(--text-muted);
+    font-weight: 600;
+  }
+  .specs .spec .value {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 0.9rem;
+    color: var(--text);
+    margin-top: 0.2rem;
+  }
+
+  .card {
+    max-width: 520px;
+    margin: 2.5rem auto;
+    padding: 2rem 2.5rem;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    text-align: center;
+  }
+  .card .file-icon { font-size: 2.5rem; color: var(--accent); margin-bottom: 0.5rem; }
+  .card h2 { font-size: 1.1rem; font-weight: 600; margin-bottom: 0.3rem; }
+  .card .meta { font-size: 0.8rem; color: var(--text-dim); margin-bottom: 1.5rem; }
+  .card .btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.5rem;
+    padding: 0.9rem 2.5rem;
+    background: var(--accent);
+    color: #000;
+    text-decoration: none;
+    font-weight: 700;
+    font-size: 1rem;
+    border-radius: 6px;
+    transition: all .2s;
+    border: none;
+    cursor: pointer;
+  }
+  .card .btn:hover {
+    background: #00ff88;
+    box-shadow: 0 0 30px rgba(0,230,118,0.25);
+    transform: translateY(-1px);
+  }
+  .card .btn:active { transform: translateY(0); }
+  .card .btn .arrow { font-size: 1.2rem; transition: transform .2s; }
+  .card .btn:hover .arrow { transform: translateX(3px); }
+  .card .size {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 0.75rem;
+    color: var(--text-muted);
+    margin-top: 0.8rem;
+  }
+  .card .install-hint {
+    margin-top: 1.2rem;
+    padding: 1rem;
+    background: rgba(255,255,255,0.03);
+    border-radius: 4px;
+    text-align: left;
+  }
+  .card .install-hint code {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 0.75rem;
+    color: var(--accent);
+    background: rgba(0,230,118,0.08);
+    padding: 0.1rem 0.4rem;
+    border-radius: 2px;
+  }
+  .card .install-hint p {
+    font-size: 0.75rem;
+    color: var(--text-dim);
+    margin-top: 0.4rem;
+  }
+
+  .features {
+    max-width: 800px;
+    margin: 0 auto 3rem;
+    padding: 0 2rem;
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+    gap: 0.8rem;
+  }
+  .features .feat {
+    padding: 0.8rem 1rem;
+    border: 1px solid var(--border);
+    border-radius: 4px;
+    font-size: 0.8rem;
+    color: var(--text-dim);
+    transition: border-color .2s, background .2s;
+  }
+  .features .feat:hover {
+    border-color: var(--accent);
+    background: var(--accent-dim);
+  }
+  .features .feat .feat-icon { color: var(--accent); margin-right: 0.4rem; }
+  .features .feat a { color: var(--accent); text-decoration: none; }
+
+  footer {
+    text-align: center;
+    padding: 2rem;
+    border-top: 1px solid var(--border);
+    font-size: 0.7rem;
+    color: var(--text-muted);
+  }
+  footer a { color: var(--text-dim); text-decoration: none; transition: color .2s; }
+  footer a:hover { color: var(--accent); }
+
+  @media (max-width: 600px) {
+    nav { flex-direction: column; gap: 0.5rem; }
+    nav .links a { margin: 0 0.5rem; }
+    .hero h1 { font-size: 2rem; }
+    .specs { gap: 1rem; }
+    .card { margin-left: 1rem; margin-right: 1rem; padding: 1.5rem; }
+  }
+</style>
+</head>
+<body>
+
+<nav>
+  <div class="logo">Nex<span>OS</span></div>
+  <div class="links">
+    <a href="#download">Download</a>
+    <a href="#features">Features</a>
+    <a href="https://opencode.ai" target="_blank">Built with OpenCode</a>
+  </div>
+</nav>
+
+<section class="hero">
+  <div class="badge">v0.6 &mdash; App Store &amp; Package Manager</div>
+  <h1>Nex<em>OS</em></h1>
+  <p class="sub">A minimal x86 kernel &mdash; written entirely by AI.</p>
+  <p class="version">i686 &bull; GRUB Multiboot &bull; Persistent disk storage</p>
+</section>
+
+  <div class="specs">
+  <div class="spec"><div class="label">Arch</div><div class="value">i686</div></div>
+  <div class="spec"><div class="label">Boot</div><div class="value">UEFI + BIOS</div></div>
+  <div class="spec"><div class="label">Display</div><div class="value">VGA 80&times;25</div></div>
+  <div class="spec"><div class="label">Serial</div><div class="value">115200 baud</div></div>
+  <div class="spec"><div class="label">Build</div><div class="value">gcc + nasm</div></div>
+</div>
+
+  <div class="card" id="download">
+    <div class="file-icon">&#x1F4BE;</div>
+    <h2>nexos.iso</h2>
+    <p class="meta">Bootable ISO (BIOS via GRUB)</p>
+
+    <a href="/nexos.iso" class="btn" download>
+      Download ISO
+      <span class="arrow">&rarr;</span>
+    </a>
+    <div class="size" id="filesize">checking...</div>
+
+    <div style="margin-top: 0.8rem;">
+      <a href="/nexos-src.tar.gz" style="color:var(--accent);font-size:0.85rem;text-decoration:none;border:1px solid var(--accent);padding:0.4rem 1.2rem;border-radius:4px;display:inline-block;">
+        &#x1F4C2; Download Source Code
+      </a>
+    </div>
+
+    <div class="install-hint">
+      <strong style="color:var(--accent);font-size:0.85rem;">&#x25B6; UEFI (recommended)</strong>
+      <code style="display:block;margin:0.3rem 0 0.8rem;">make dd-img && qemu-system-x86_64 -bios /usr/share/edk2/x64/OVMF.4m.fd -hda nexos-uefi.img</code>
+      <p>Write to USB: <code>sudo dd if=nexos-uefi.img of=/dev/sdX bs=4M status=progress</code></p>
+
+      <strong style="color:var(--accent);font-size:0.85rem;">&#x25B6; BIOS/Legacy</strong>
+      <code style="display:block;margin:0.3rem 0 0.8rem;">qemu-system-i386 -cdrom nexos.iso -hda disk.img -boot d</code>
+      <p>Write to USB: <code>sudo dd if=nexos.iso of=/dev/sdX bs=4M status=progress</code></p>
+
+      <strong style="color:var(--accent);font-size:0.85rem;">&#x25B6; Install to real disk (sudo)</strong>
+      <code style="display:block;margin:0.3rem 0 0.3rem;">sudo ./scripts/install.sh /dev/sdX</code>
+      <p style="margin-top:0;">Uses <code>grub-install</code> (UEFI or BIOS). For BIOS: <code>-b</code> flag.</p>
+
+      <p style="margin-top:0.6rem;color:var(--text-dim);font-size:0.7rem;">&#x26A0; Replace <code>/dev/sdX</code> with your device. All data erased.</p>
+    </div>
+</div>
+
+<section class="features" id="features">
+  <div class="feat"><span class="feat-icon">&#x25B8;</span> GDT / IDT / PIC / PIT</div>
+  <div class="feat"><span class="feat-icon">&#x25B8;</span> PS/2 keyboard + serial I/O</div>
+  <div class="feat"><span class="feat-icon">&#x25B8;</span> In-memory VFS (mkdir, touch, cat, rm)</div>
+  <div class="feat"><span class="feat-icon">&#x25B8;</span> Text editor (Ctrl+S / Ctrl+Q)</div>
+  <div class="feat"><span class="feat-icon">&#x25B8;</span> TUI Desktop with file manager</div>
+  <div class="feat"><span class="feat-icon">&#x25B8;</span> Shell with 20+ Unix-like commands</div>
+  <div class="feat"><span class="feat-icon">&#x25B8;</span> CPUID, RTC, PCI, ACPI support</div>
+  <div class="feat"><span class="feat-icon">&#x25B8;</span> ATA PIO driver + FAT32 filesystem (read)</div>
+  <div class="feat"><span class="feat-icon">&#x25B8;</span> Persistent disk storage — files survive reboot</div>
+  <div class="feat"><span class="feat-icon">&#x25B8;</span> No libc, no dependencies</div>
+  <div class="feat"><span class="feat-icon">&#x25B8;</span> Entirely written by AI via <a href="https://opencode.ai" target="_blank">OpenCode</a></div>
+</section>
+
+<footer>
+  <p>NexOS &mdash; built with <a href="https://opencode.ai" target="_blank">OpenCode</a></p>
+</footer>
+
+<script>
+(async () => {
+  try {
+    const r = await fetch('/nexos.iso', { method: 'HEAD' });
+    const bytes = parseInt(r.headers.get('content-length'));
+    if (!isNaN(bytes)) {
+      const mb = (bytes / 1048576).toFixed(2);
+      document.getElementById('filesize').textContent = mb + ' MB';
+    }
+  } catch {
+    document.getElementById('filesize').textContent = 'ISO not available';
+  }
+})();
+</script>
+</body>
+</html>
