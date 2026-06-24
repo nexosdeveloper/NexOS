@@ -8,6 +8,7 @@
 #include "include/pci.h"
 #include "include/pkg.h"
 #include "include/apla.h"
+#include "include/acpi.h"
 
 #define VGA_W ((int)vga_get_width())
 #define VGA_H ((int)vga_get_height())
@@ -15,13 +16,13 @@
 extern volatile uint32_t tick_count;
 
 #define MAX_APPS 32
-#define BUILTIN_APPS 5
+#define BUILTIN_APPS 7
 
 static const char *builtin_names[BUILTIN_APPS] = {
-    "Files", "SysInfo", "About", "Shell", "AppStore"
+    "Files", "SysInfo", "About", "Shell", "AppStore", "Reboot", "Shutdown"
 };
 static const char *builtin_icons[BUILTIN_APPS] = {
-    "[#]", "[i]", "[!]", "[]>", "[+]"
+    "[#]", "[i]", "[!]", "[]>", "[+]", "[~]", "[_]"
 };
 
 static int app_count;
@@ -784,6 +785,8 @@ static int launch_selected(void) {
             case 2: run_about(); return 0;
             case 3: return 1;
             case 4: run_appstore(); return 0;
+            case 5: acpi_reboot(); return 0;
+            case 6: asm volatile("cli; hlt"); return 0;
         }
     } else {
         const char *an = app_names[selection];
